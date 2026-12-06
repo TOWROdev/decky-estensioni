@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "extensions": [
+    {
+      "id": "world-clock",
+      "name": "Orologio del mondo",
+      "author": "TOWRO",
+      "description": "L'ora in quattro città. Un clic passa da 24 a 12 ore.",
+      "icon": "globe",
+      "version": "1.0.0",
+      "minDecky": "2.0.0",
+      "permissions": [
+        "theme",
+        "storage"
+      ],
+      "network": [],
+      "download": "packages/world-clock-1.0.0.zip",
+      "sha256": "cd8d975dbe30d54fca5e2bf6a5f70287982a627ac5c4d40459ed0e14255b6515",
+      "repo": "TOWROdev/decky-estensioni"
+    }
+  ]
+}

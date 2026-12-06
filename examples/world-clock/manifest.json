@@ -1,0 +1,11 @@
+{
+  "id": "world-clock",
+  "name": "Orologio del mondo",
+  "version": "1.0.0",
+  "author": "TOWRO",
+  "description": "L'ora in quattro città. Un clic passa da 24 a 12 ore.",
+  "icon": "globe",
+  "permissions": ["theme", "storage"],
+  "network": [],
+  "minDecky": "2.0.0"
+}

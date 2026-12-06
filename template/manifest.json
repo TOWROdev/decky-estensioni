@@ -1,0 +1,11 @@
+{
+  "id": "la-mia-estensione",
+  "name": "La mia estensione",
+  "version": "1.0.0",
+  "author": "Il tuo nome",
+  "description": "Una riga che dice che cosa fa.",
+  "icon": "sparkles",
+  "permissions": ["theme"],
+  "network": [],
+  "minDecky": "2.0.0"
+}

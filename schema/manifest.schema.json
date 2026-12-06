@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "manifest.json di un'estensione di Decky",
+  "type": "object",
+  "required": ["id", "name", "version", "author", "description", "icon", "permissions", "network", "minDecky"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "version": { "type": "string", "pattern": "^[0-9]{1,6}(\\.[0-9]{1,6}){0,2}$" },
+    "author": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "description": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "icon": { "type": "string", "pattern": "^[a-z0-9.]{1,64}$" },
+    "permissions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["nowPlaying", "calendar", "storage", "openURL", "theme"] }
+    },
+    "network": {
+      "type": "array",
+      "maxItems": 10,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$" }
+    },
+    "minDecky": { "type": "string", "pattern": "^[0-9]{1,6}(\\.[0-9]{1,6}){0,2}$" }
+  }
+}

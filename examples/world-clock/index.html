@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; color: #fff; overflow: hidden;
+               font: 13px -apple-system, "Segoe UI", sans-serif; -webkit-user-select: none; user-select: none; }
+  main { height: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; cursor: pointer; }
+  section { border-radius: var(--radius, 16px); background: var(--card, rgba(255, 255, 255, .07)); padding: 12px;
+            display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+  .city { color: #8f8f8f; font-weight: 600; font-size: 12px; }
+  .time { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 2px 0; white-space: nowrap; }
+  .day { color: var(--accent, #e5484d); font-size: 11px; font-weight: 600; }
+</style>
+</head>
+<body>
+<main id="orologi"></main>
+<script>
+  const citta = [['Roma', 'Europe/Rome'], ['New York', 'America/New_York'], ['Tokyo', 'Asia/Tokyo'], ['Sydney', 'Australia/Sydney']];
+  const main = document.getElementById('orologi');
+  let ore12 = false;
+
+  for (const [nome] of citta) {
+    const s = document.createElement('section');
+    s.innerHTML = '<div class="city"></div><div class="time"></div><div class="day"></div>';
+    s.querySelector('.city').textContent = nome;
+    main.append(s);
+  }
+
+  function disegna() {
+    const adesso = new Date();
+    citta.forEach(([, zona], i) => {
+      const s = main.children[i];
+      s.querySelector('.time').textContent = adesso.toLocaleTimeString('it-IT', { timeZone: zona, hour: '2-digit', minute: '2-digit', hour12: ore12 });
+      s.querySelector('.day').textContent = adesso.toLocaleDateString('it-IT', { timeZone: zona, weekday: 'short', day: 'numeric', month: 'short' });
+    });
+  }
+
+  main.addEventListener('click', () => { ore12 = !ore12; decky.storage.set('ore12', ore12); disegna(); });
+
+  decky.storage.get('ore12').then(v => { ore12 = v === true; disegna(); });
+  decky.theme().then(t => {
+    const r = document.documentElement.style;
+    r.setProperty('--accent', t.accent);
+    r.setProperty('--radius', t.radius + 'px');
+    const a = Math.round(t.cardOpacity * 255).toString(16).padStart(2, '0');
+    r.setProperty('--card', t.card + a);
+  });
+  disegna();
+  setInterval(disegna, 1000);   // gira solo con la pagina aperta: chiudendola il processo muore
+</script>
+</body>
+</html>
