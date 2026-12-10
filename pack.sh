@@ -23,6 +23,7 @@ m = json.load(open(sys.argv[1], encoding='utf-8'))
 e = {k: m[k] for k in ('id', 'name', 'author', 'description', 'icon', 'version', 'minDecky', 'permissions', 'network')}
 e['download'] = sys.argv[2]
 e['sha256'] = sys.argv[3]
-e['repo'] = 'autore/repository'
+e['repo'] = 'tuo-account/tuo-repository'
+e['github'] = 'tuo-account'
 print(json.dumps(e, ensure_ascii=False, indent=2))
 PY

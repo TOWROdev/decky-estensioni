@@ -1,0 +1,86 @@
+name: Controlli
+on: pull_request_target
+permissions:
+  contents: read
+jobs:
+  firma:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Le voci nuove o cambiate sono di chi apre la pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          AUTORE: ${{ github.event.pull_request.user.login }}
+        run: |
+          # Legge solo i dati (index.json), non esegue niente della pull request.
+          gh api "repos/$REPO/contents/index.json?ref=$BASE" --jq .content | base64 -d > prima.json
+          gh api "repos/$REPO/contents/index.json?ref=$HEAD" --jq .content | base64 -d > dopo.json 2>/dev/null \
+            || gh api "repos/${{ github.event.pull_request.head.repo.full_name }}/contents/index.json?ref=$HEAD" --jq .content | base64 -d > dopo.json
+          python3 - "$AUTORE" <<'PY'
+          import json, sys
+          autore = sys.argv[1].lower()
+          prima = {e["id"]: e for e in json.load(open("prima.json"))["extensions"]}
+          dopo = {e["id"]: e for e in json.load(open("dopo.json"))["extensions"]}
+          male = []
+          for id, e in dopo.items():
+              vecchia = prima.get(id)
+              if vecchia == e:
+                  continue
+              chi = (e.get("github") or "").lower()
+              if vecchia and (vecchia.get("github") or "").lower() != chi:
+                  male.append(f"{id}: non si cambia l'autore di un'estensione esistente")
+              elif chi != autore:
+                  male.append(f"{id}: github è \"{e.get('github')}\", ma la pull request è di {sys.argv[1]}")
+          for id in prima.keys() - dopo.keys():
+              if (prima[id].get("github") or "").lower() != autore:
+                  male.append(f"{id}: solo l'autore può togliere la sua estensione")
+          if male:
+              print("\n".join(male)); sys.exit(1)
+          print("Firme a posto.")
+          PY
+      - name: Il pacchetto è solo una pagina web e coincide con la voce
+        env:
+          HEADREPO: ${{ github.event.pull_request.head.repo.full_name }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # Scarica gli zip come dati e li ispeziona: niente della pull request viene eseguito.
+          python3 - <<'PY'
+          import hashlib, io, json, os, posixpath, sys, urllib.request, zipfile
+          head, repo = os.environ["HEAD"], os.environ["HEADREPO"]
+          prima = {e["id"]: e for e in json.load(open("prima.json"))["extensions"]}
+          dopo = json.load(open("dopo.json"))["extensions"]
+          ok_ext = {".html", ".css", ".js", ".json", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".woff", ".woff2", ".ttf", ".otf", ".txt", ".md", ".mp3", ".m4a", ".wav"}
+          male = []
+          for e in dopo:
+              if prima.get(e["id"]) == e:
+                  continue
+              d = e["download"]
+              if d.startswith("https://"):
+                  male.append(f"{e['id']}: metti il pacchetto in packages/, così il revisore lo vede nella pull request"); continue
+              url = f"https://raw.githubusercontent.com/{repo}/{head}/{d}"
+              data = urllib.request.urlopen(url, timeout=60).read()
+              if hashlib.sha256(data).hexdigest() != e["sha256"]:
+                  male.append(f"{e['id']}: lo SHA-256 non è quello del pacchetto"); continue
+              z = zipfile.ZipFile(io.BytesIO(data))
+              names = z.namelist()
+              if len(names) > 2000 or sum(i.file_size for i in z.infolist()) > 50 * 1024 * 1024:
+                  male.append(f"{e['id']}: pacchetto troppo grande")
+              for i in z.infolist():
+                  n = i.filename
+                  if n.endswith("/"): continue
+                  if n.startswith("/") or ".." in n.split("/") or (i.external_attr >> 16) & 0o170000 == 0o120000:
+                      male.append(f"{e['id']}: percorso non ammesso: {n}")
+                  elif posixpath.splitext(n)[1].lower() not in ok_ext:
+                      male.append(f"{e['id']}: file non ammesso (solo pagine web, immagini, font, suoni): {n}")
+              if "manifest.json" not in names or "index.html" not in names:
+                  male.append(f"{e['id']}: servono manifest.json e index.html alla radice"); continue
+              m = json.loads(z.read("manifest.json"))
+              for k in ("id", "name", "author", "description", "icon", "version", "minDecky", "permissions", "network"):
+                  if m.get(k) != e.get(k):
+                      male.append(f"{e['id']}: «{k}» diverso tra manifest e index.json")
+          if male:
+              print("\n".join(male)); sys.exit(1)
+          print("Pacchetti a posto.")
+          PY
