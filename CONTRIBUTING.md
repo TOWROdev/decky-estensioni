@@ -6,7 +6,7 @@ Il catalogo è questo repository: `index.json` più i pacchetti in `packages/`. 
 
 1. **Un repository pubblico tuo per l'estensione**, con il codice. Le stelle di GitHub si danno ai repository: è lì che le riceverai.
 2. **Il pacchetto:** da questa cartella lancia `./pack.sh percorso/della/estensione`. Crea `packages/<id>-<versione>.zip` e stampa la voce da mettere in `index.json`, con lo SHA-256.
-3. **La pull request:** aggiungi il pacchetto e la voce (con `repo` impostato al tuo repository). Controlla che il file rispetti `schema/index.schema.json`.
+3. **La pull request:** aggiungi il pacchetto e la voce, con `author` (il tuo nome, come vuoi che compaia), `github` (il tuo account GitHub) e `repo` (il tuo repository). Controlla che il file rispetti `schema/index.schema.json`.
 4. Un revisore legge il codice e, se va bene, fa il merge. Da quel momento l'estensione compare nel mini store.
 
 Per un aggiornamento: nuova versione nel manifest, nuovo pacchetto (il vecchio resta), voce aggiornata. Gli utenti scelgono quando aggiornare; se chiedi un permesso o un dominio in più, Decky chiede di nuovo il consenso.
@@ -21,6 +21,12 @@ Per un aggiornamento: nuova versione nel manifest, nuovo pacchetto (il vecchio r
 - Fa quello che dice. Funziona nell'area di 618 × 130 punti.
 
 Il revisore può rifiutare senza spiegazioni dettagliate e può togliere dal catalogo un'estensione già pubblicata.
+
+## Di chi è
+
+L'estensione è tua. Nel mini store di Decky compare con il tuo nome e il link al tuo profilo GitHub, le stelle vanno al tuo repository, e codice e licenza restano tuoi: questo repository la distribuisce e basta.
+
+Per questo `github` deve essere l'account che apre la pull request (lo controlla un'azione automatica): nessuno può pubblicare a nome tuo, né aggiornare la tua estensione al posto tuo.
 
 ## Responsabilità
 
@@ -48,7 +54,8 @@ Estensione malevola o che viola le regole: apri una issue. Per Decky stesso l'un
       "network": [],
       "download": "packages/world-clock-1.0.0.zip",
       "sha256": "…64 cifre esadecimali…",
-      "repo": "autore/repository"
+      "repo": "autore/repository",
+      "github": "autore"
     }
   ]
 }

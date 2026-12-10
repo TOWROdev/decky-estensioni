@@ -1,0 +1,42 @@
+name: Autore
+on: pull_request_target
+permissions:
+  contents: read
+jobs:
+  firma:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Le voci nuove o cambiate sono di chi apre la pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          AUTORE: ${{ github.event.pull_request.user.login }}
+        run: |
+          # Legge solo i dati (index.json), non esegue niente della pull request.
+          gh api "repos/$REPO/contents/index.json?ref=$BASE" --jq .content | base64 -d > prima.json
+          gh api "repos/$REPO/contents/index.json?ref=$HEAD" --jq .content | base64 -d > dopo.json 2>/dev/null \
+            || gh api "repos/${{ github.event.pull_request.head.repo.full_name }}/contents/index.json?ref=$HEAD" --jq .content | base64 -d > dopo.json
+          python3 - "$AUTORE" <<'PY'
+          import json, sys
+          autore = sys.argv[1].lower()
+          prima = {e["id"]: e for e in json.load(open("prima.json"))["extensions"]}
+          dopo = {e["id"]: e for e in json.load(open("dopo.json"))["extensions"]}
+          male = []
+          for id, e in dopo.items():
+              vecchia = prima.get(id)
+              if vecchia == e:
+                  continue
+              chi = (e.get("github") or "").lower()
+              if vecchia and (vecchia.get("github") or "").lower() != chi:
+                  male.append(f"{id}: non si cambia l'autore di un'estensione esistente")
+              elif chi != autore:
+                  male.append(f"{id}: github è \"{e.get('github')}\", ma la pull request è di {sys.argv[1]}")
+          for id in prima.keys() - dopo.keys():
+              if (prima[id].get("github") or "").lower() != autore:
+                  male.append(f"{id}: solo l'autore può togliere la sua estensione")
+          if male:
+              print("\n".join(male)); sys.exit(1)
+          print("Firme a posto.")
+          PY

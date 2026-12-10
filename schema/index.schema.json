@@ -11,7 +11,7 @@
       "maxItems": 500,
       "items": {
         "type": "object",
-        "required": ["id", "name", "author", "description", "icon", "version", "minDecky", "permissions", "network", "download", "sha256"],
+        "required": ["id", "name", "author", "description", "icon", "version", "minDecky", "permissions", "network", "download", "sha256", "github"],
         "additionalProperties": false,
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$" },
@@ -25,7 +25,8 @@
           "network": { "$ref": "manifest.schema.json#/properties/network" },
           "download": { "type": "string", "minLength": 1, "maxLength": 512, "description": "Relativo a index.json, oppure https su GitHub" },
           "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
-          "repo": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100}$", "description": "owner/nome del repository dell'estensione: le stelle sono le sue" }
+          "repo": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100}$", "description": "owner/nome del repository dell'estensione: le stelle sono le sue" },
+          "github": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$", "description": "account GitHub dell'autore: deve essere chi apre la pull request. Decky lo mostra accanto al nome" }
         }
       }
     }
